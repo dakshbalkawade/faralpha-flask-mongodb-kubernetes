@@ -1,0 +1,8 @@
+HTTP/1.1 200 OK
+Server: gunicorn
+Date: Tue, 29 Dec 2026 08:17:04 GMT
+Connection: keep-alive
+Content-Type: text/html; charset=utf-8
+Content-Length: 79
+
+Welcome to the Flask app! The current time is: 2026-12-29T08:17:04.700098+00:00

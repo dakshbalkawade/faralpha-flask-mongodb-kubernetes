@@ -1,0 +1,13 @@
+.env
+*.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db
+secret*.yaml
+kubeconfig*

@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongodb-init
+  namespace: flask-mongodb
+data:
+  01-create-app-user.js: |
+    const appUsername = process.env.MONGO_APP_USERNAME;
+    const appPassword = process.env.MONGO_APP_PASSWORD;
+    const databaseName = process.env.MONGO_INITDB_DATABASE || "flask_db";
+
+    if (!appUsername || !appPassword) {
+      throw new Error("MONGO_APP_USERNAME and MONGO_APP_PASSWORD must be provided");
+    }
+
+    const applicationDatabase = db.getSiblingDB(databaseName);
+    if (!applicationDatabase.getUser(appUsername)) {
+      applicationDatabase.createUser({
+        user: appUsername,
+        pwd: appPassword,
+        roles: [{ role: "readWrite", db: databaseName }]
+      });
+      print("Created least-privilege application user for " + databaseName);
+    } else {
+      print("Application user already exists; no change made");
+    }

@@ -1,0 +1,1 @@
+Save real screenshots requested by HR in this folder. Suggested names are listed in the root README. Capture them from the actual Windows CMD / browser session after deployment; no sample or fabricated screenshots are included.

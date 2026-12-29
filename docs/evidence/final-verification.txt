@@ -1,0 +1,205 @@
+﻿===== NODES =====
+NAME       STATUS   ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION                              CONTAINER-RUNTIME
+minikube   Ready    control-plane   36m   v1.37.4   192.168.49.2   <none>        Debian GNU/Linux 12 (bookworm)   6.18.58.1-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+
+===== PODS =====
+NAME                         READY   STATUS    RESTARTS   AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+flask-app-5554797df4-c89ww   1/1     Running   0          8m8s    10.244.0.11   minikube   <none>           <none>
+flask-app-5554797df4-l2gpj   1/1     Running   0          8m2s    10.244.0.12   minikube   <none>           <none>
+mongodb-0                    1/1     Running   0          4m24s   10.244.0.13   minikube   <none>           <none>
+
+===== SERVICES =====
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE
+flask-service      NodePort    10.103.169.111   <none>        5000:30080/TCP   28m
+mongodb            ClusterIP   10.101.158.251   <none>        27017/TCP        28m
+mongodb-headless   ClusterIP   None             <none>        27017/TCP        28m
+
+===== HPA =====
+NAME        REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+flask-hpa   Deployment/flask-app   cpu: 1%/70%   2         5         2          28m
+
+===== STORAGE =====
+NAME         CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                       STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+mongodb-pv   2Gi        RWO            Retain           Bound    flask-mongodb/mongodb-pvc   manual         <unset>                          28m
+NAME          STATUS   VOLUME       CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+mongodb-pvc   Bound    mongodb-pv   2Gi        RWO            manual         <unset>                 28m
+
+===== RESOURCE USAGE =====
+NAME                         CPU(cores)   MEMORY(bytes)
+flask-app-5554797df4-c89ww   3m           69Mi
+flask-app-5554797df4-l2gpj   3m           68Mi
+mongodb-0                    98m          203Mi
+
+===== FLASK RESOURCES =====
+Name:                   flask-app
+Namespace:              flask-mongodb
+CreationTimestamp:      Tue, 29 Dec 2026 13:39:54 +0530
+Labels:                 app=flask-app
+Annotations:            deployment.kubernetes.io/revision: 3
+Selector:               app=flask-app
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  0 max unavailable, 1 max surge
+Pod Template:
+  Labels:  app=flask-app
+  Containers:
+   flask-app:
+    Image:      flask-mongodb-app:1.0.0
+    Port:       5000/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      cpu:     500m
+      memory:  500M
+    Requests:
+      cpu:      200m
+      memory:   250M
+    Liveness:   http-get http://:http/healthz delay=0s timeout=2s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:http/readyz delay=0s timeout=2s period=5s #success=1 #failure=3
+    Startup:    http-get http://:http/healthz delay=0s timeout=2s period=5s #success=1 #failure=24
+    Environment Variables from:
+      flask-config  ConfigMap  Optional: false
+    Environment:
+      MONGO_APP_USERNAME:     <set to the key 'MONGO_APP_USERNAME' in secret 'mongodb-auth'>  Optional: false
+      MONGO_APP_PASSWORD:     <set to the key 'MONGO_APP_PASSWORD' in secret 'mongodb-auth'>  Optional: false
+      ENABLE_TEST_ENDPOINTS:  false
+    Mounts:                   <none>
+  Volumes:                    <none>
+  Node-Selectors:             <none>
+  Tolerations:                <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  flask-app-5c8796bd9f (0/0 replicas created), flask-app-5f76fc846c (0/0 replicas created)
+NewReplicaSet:   flask-app-5554797df4 (2/2 replicas created)
+Events:
+  Type    Reason             Age    From                   Message
+  ----    ------             ----   ----                   -------
+  Normal  ScalingReplicaSet  28m    deployment-controller  Scaled up replica set flask-app-5c8796bd9f from 0 to 2
+  Normal  ScalingReplicaSet  18m    deployment-controller  Scaled up replica set flask-app-5f76fc846c from 0 to 1
+  Normal  ScalingReplicaSet  18m    deployment-controller  Scaled down replica set flask-app-5c8796bd9f from 2 to 1
+  Normal  ScalingReplicaSet  18m    deployment-controller  Scaled up replica set flask-app-5f76fc846c from 1 to 2
+  Normal  ScalingReplicaSet  18m    deployment-controller  Scaled down replica set flask-app-5c8796bd9f from 1 to 0
+  Normal  ScalingReplicaSet  13m    deployment-controller  Scaled up replica set flask-app-5f76fc846c from 2 to 4
+  Normal  ScalingReplicaSet  11m    deployment-controller  Scaled down replica set flask-app-5f76fc846c from 4 to 2
+  Normal  ScalingReplicaSet  8m8s   deployment-controller  Scaled up replica set flask-app-5554797df4 from 0 to 1
+  Normal  ScalingReplicaSet  8m2s   deployment-controller  Scaled down replica set flask-app-5f76fc846c from 2 to 1
+  Normal  ScalingReplicaSet  8m2s   deployment-controller  Scaled up replica set flask-app-5554797df4 from 1 to 2
+  Normal  ScalingReplicaSet  7m56s  deployment-controller  (combined from similar events): Scaled down replica set flask-app-5f76fc846c from 1 to 0
+
+===== MONGODB RESOURCES =====
+Name:             mongodb-0
+Namespace:        flask-mongodb
+Priority:         0
+Service Account:  default
+Node:             minikube/192.168.49.2
+Start Time:       Tue, 29 Dec 2026 14:03:49 +0530
+Labels:           app=mongodb
+                  apps.kubernetes.io/pod-index=0
+                  controller-revision-hash=mongodb-594b58cc94
+                  statefulset.kubernetes.io/pod-name=mongodb-0
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.13
+IPs:
+  IP:           10.244.0.13
+Controlled By:  StatefulSet/mongodb
+Init Containers:
+  prepare-data-directory:
+    Container ID:  containerd://3a416fae9dc802dec25ad0aa0f105b9619a3dfcd27c16ae8fa3f76fbada91e4a
+    Image:         busybox:1.36
+    Image ID:      docker.io/library/busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      /bin/sh
+      -ec
+      mkdir -p /data/db && chown -R 999:999 /data/db
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Tue, 29 Dec 2026 14:03:50 +0530
+      Finished:     Tue, 29 Dec 2026 14:03:50 +0530
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     100m
+      memory:  64M
+    Requests:
+      cpu:        50m
+      memory:     32M
+    Environment:  <none>
+    Mounts:
+      /data/db from mongodb-data (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-tdbpr (ro)
+Containers:
+  mongodb:
+    Container ID:  containerd://81cea6da79077b7e2c8c850061dd56f367fa6b16a83e05a49bb79599cf7187a1
+    Image:         mongo:8.0.40-noble
+    Image ID:      docker.io/library/mongo@sha256:6fe1fa3359df93c70add59458a3b799dfb9bed3354909ce77d8026227986248e
+    Port:          27017/TCP (mongodb)
+    Host Port:     0/TCP (mongodb)
+    Args:
+      --wiredTigerCacheSizeGB
+      0.25
+    State:          Running
+      Started:      Tue, 29 Dec 2026 14:03:51 +0530
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     500m
+      memory:  500M
+    Requests:
+      cpu:      200m
+      memory:   250M
+    Liveness:   exec [/bin/sh -ec mongosh --quiet --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval "db.adminCommand({ ping: 1 }).ok"] delay=0s timeout=5s period=20s #success=1 #failure=3
+    Readiness:  exec [/bin/sh -ec mongosh --quiet --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval "db.adminCommand({ ping: 1 }).ok"] delay=0s timeout=5s period=10s #success=1 #failure=3
+    Startup:    exec [/bin/sh -ec mongosh --quiet --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval "db.adminCommand({ ping: 1 }).ok"] delay=0s timeout=5s period=10s #success=1 #failure=30
+    Environment:
+      MONGO_INITDB_ROOT_USERNAME:  <set to the key 'MONGO_INITDB_ROOT_USERNAME' in secret 'mongodb-auth'>  Optional: false
+      MONGO_INITDB_ROOT_PASSWORD:  <set to the key 'MONGO_INITDB_ROOT_PASSWORD' in secret 'mongodb-auth'>  Optional: false
+      MONGO_INITDB_DATABASE:       flask_db
+      MONGO_APP_USERNAME:          <set to the key 'MONGO_APP_USERNAME' in secret 'mongodb-auth'>  Optional: false
+      MONGO_APP_PASSWORD:          <set to the key 'MONGO_APP_PASSWORD' in secret 'mongodb-auth'>  Optional: false
+    Mounts:
+      /data/db from mongodb-data (rw)
+      /docker-entrypoint-initdb.d/01-create-app-user.js from mongodb-init (ro,path="01-create-app-user.js")
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-tdbpr (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True
+  Initialized                 True
+  Ready                       True
+  ContainersReady             True
+  PodScheduled                True
+Volumes:
+  mongodb-data:
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:  mongodb-pvc
+    ReadOnly:   false
+  mongodb-init:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      mongodb-init
+    Optional:  false
+  kube-api-access-tdbpr:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age    From               Message
+  ----    ------     ----   ----               -------
+  Normal  Scheduled  4m24s  default-scheduler  Successfully assigned flask-mongodb/mongodb-0 to minikube
+  Normal  Pulled     4m23s  kubelet            spec.initContainers{prepare-data-directory}: Container image "busybox:1.36" already present on machine and can be accessed by the pod
+  Normal  Created    4m23s  kubelet            spec.initContainers{prepare-data-directory}: Container created
+  Normal  Started    4m23s  kubelet            spec.initContainers{prepare-data-directory}: Container started
+  Normal  Pulled     4m22s  kubelet            spec.containers{mongodb}: Container image "mongo:8.0.40-noble" already present on machine and can be accessed by the pod
+  Normal  Created    4m22s  kubelet            spec.containers{mongodb}: Container created
+  Normal  Started    4m22s  kubelet            spec.containers{mongodb}: Container started

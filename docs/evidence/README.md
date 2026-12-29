@@ -1,0 +1,1 @@
+Run `scripts\capture-evidence.cmd` after the cluster is deployed to save current nodes, Pods, Services, storage, HPA and pod-metric text output here. Add API, persistence, DNS and before/during/after load-test command output to this folder. These files must contain actual results from the local cluster.
