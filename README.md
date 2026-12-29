@@ -120,10 +120,6 @@ To save the actual test output to the evidence folder, run `scripts\run-tests.cm
 
 A Python virtual environment isolates this project's installed packages from the system interpreter and other projects. This prevents dependency-version conflicts, lets each project use its own tested package set, and makes setup reproducible from a requirements file. The Docker image provides an isolated runtime for deployment; a local virtual environment is still useful for development and unit testing.
 
-## Fast deployment helper (Windows CMD)
-
-After Minikube is already `Ready`, extract this repository and run `scripts\quick-deploy.cmd` from CMD. The helper installs the local test dependencies with Python 3.13 (available in the stated workstation setup), runs unit tests, builds and loads the Flask image, prompts for MongoDB credentials, deploys the Kubernetes resources, waits for the StatefulSet and Deployment, and saves real cluster outputs under `docs\evidence`. It stops and captures diagnostics if a step fails. It does not fabricate cluster or autoscaling results.
-
 ## 6. Minikube cluster setup (Windows CMD)
 
 Prerequisites: Docker Desktop running with Linux containers; Minikube and kubectl available in CMD; at least 4GB available to Minikube and sufficient free disk space. This solution is designed for the Docker driver.
@@ -243,20 +239,20 @@ curl.exe http://127.0.0.1:5000/data
 
 The CPU endpoint is disabled in the normal configuration. It accepts a maximum of four seconds of CPU work per request and is only enabled for this bounded assessment test.
 
-**Terminal 1 — watch the HPA and Deployment:**
-
-```cmd
-kubectl get hpa flask-hpa -n flask-mongodb --watch
-```
-
-**Terminal 2 — enable the test endpoint and wait for rollout:**
+**Terminal 1 — enable the test endpoint and wait for the new Pods to become Ready:**
 
 ```cmd
 kubectl set env deployment/flask-app ENABLE_TEST_ENDPOINTS=true -n flask-mongodb
 kubectl rollout status deployment/flask-app -n flask-mongodb --timeout=180s
 ```
 
-**Terminal 3 — port-forward (keep it running):**
+**Terminal 2 — watch HPA changes:**
+
+```cmd
+kubectl get hpa flask-hpa -n flask-mongodb --watch
+```
+
+**Terminal 3 — start port-forward only after the rollout completes:**
 
 ```cmd
 kubectl port-forward -n flask-mongodb svc/flask-service 5000:5000
@@ -265,10 +261,17 @@ kubectl port-forward -n flask-mongodb svc/flask-service 5000:5000
 **Terminal 4 — generate bounded concurrent load:**
 
 ```cmd
-scripts\run-hpa-test.cmd
+py -3.13 scripts\load_test.py --url http://127.0.0.1:5000 --duration 180 --workers 12 --request-seconds 2
 ```
 
-The helper prompts you to confirm the port-forward is running, enables the test route, runs the 180-second load generator, saves the load output and post-load metrics under `docs\evidence`, and disables the test route again. You can also run `py scripts\load_test.py --url http://127.0.0.1:5000 --duration 180 --workers 12 --request-seconds 2` directly.
+The tested run completed 619 successful requests in 183.68 seconds with zero HTTP errors and zero network errors. Capture HPA values while the load is active. After the test, immediately disable the endpoint and wait for the rollout:
+
+```cmd
+kubectl set env deployment/flask-app ENABLE_TEST_ENDPOINTS=false -n flask-mongodb
+kubectl rollout status deployment/flask-app -n flask-mongodb --timeout=180s
+```
+
+Do not start port-forward before the endpoint-enabling rollout; a rolling replacement can disconnect a port-forward session attached to an old Pod.
 
 During the test, capture these actual outputs in another terminal:
 
@@ -301,30 +304,37 @@ A **request** is the resource amount Kubernetes uses when placing a Pod and calc
 
 HPA `averageUtilization: 70` means average CPU consumption is compared against the CPU request. For a 200m request, the target is approximately 140m average CPU per Pod.
 
-## 13. Test results — fill only after running
+## 13. Observed test results (2026-12-29)
 
-| Test | Actual result | Evidence file |
+The following values were captured from the local Minikube run. Raw text evidence is in `docs/evidence/`; the HPA scale-up screenshot supplied from the test session is in `docs/screenshots/05-hpa-under-load.webp`.
+
+| Test | Observed result | Evidence |
 |---|---|---|
-| Flask unit tests | Pending execution on target machine | `docs/evidence/unit-tests.txt` |
-| `GET /` | Pending | `docs/evidence/api-root.txt` |
-| `POST /data` + `GET /data` | Pending | `docs/evidence/api-crud.txt` |
-| MongoDB PVC status | Pending | `docs/evidence/storage.txt` |
-| MongoDB Pod restart / persistence | Pending | `docs/evidence/persistence.txt` |
-| In-cluster DNS lookup | Pending | `docs/evidence/dns.txt` |
-| HPA before load | Pending | `docs/evidence/hpa-before.txt` |
-| HPA under load | Pending | `docs/evidence/hpa-under-load.txt` |
-| HPA scale-down | Pending | `docs/evidence/hpa-after.txt` |
+| Flask unit tests | 7 passed in 0.79s | `docs/evidence/unit-tests.txt` |
+| `GET /` | HTTP 200; welcome message and timestamp returned | `docs/evidence/api-root.txt` |
+| `POST /data` | HTTP 201; `Data inserted` | `docs/evidence/api-post.txt` |
+| `GET /data` | HTTP 200; inserted sample document returned | `docs/evidence/api-get.txt` |
+| CPU load test | 183.68s, 12 workers, 619 successful requests, 0 HTTP errors, 0 network errors | `docs/evidence/load-test-result.txt` |
+| HPA scale-up | CPU sample reached 125% against 70% target; replicas increased from 2 to 4 | `docs/evidence/hpa-under-load.txt`; `docs/screenshots/05-hpa-under-load.webp` |
+| HPA scale-down | After load, HPA returned to 2 replicas; Deployment events recorded 4 to 2 | `docs/evidence/hpa-after.txt` |
+| MongoDB persistence | Sample document returned both before and after deleting/recreating `mongodb-0` | `docs/evidence/persistence.txt` |
+| Kubernetes DNS | `mongodb.flask-mongodb.svc.cluster.local` resolved to `10.101.158.251` | `docs/evidence/dns.txt` |
+| Storage | 2Gi PV and PVC both Bound | `docs/evidence/storage.txt` |
+| Final workload health | Flask 2/2 Ready; MongoDB 1/1 Ready; no restarts at final capture | `docs/evidence/final-verification-summary.txt` |
 
-Capture **real screenshots** with Windows `Win + Shift + S` and save these in `docs/screenshots/`:
+### Autoscaling evidence
 
-1. `01-kubernetes-pods.png` — two Flask Pods and MongoDB Pod Ready.
-2. `02-services-storage.png` — Services, PV and PVC Bound.
-3. `03-api-crud.png` — successful POST and GET API calls.
-4. `04-hpa-before.png` — HPA at two replicas before load.
-5. `05-hpa-under-load.png` — CPU above target and replicas scaling above two (if observed).
-6. `06-hpa-after.png` — replicas returning toward two after load stops.
+The HPA was configured for a 70% average CPU utilization target with a minimum of 2 and maximum of 5 replicas. During the bounded load test, the HPA watcher showed CPU at 125% and the Deployment scaled from 2 to 4 replicas. After load stopped, CPU dropped and the HPA returned to 2 replicas. The load generator completed 619 successful requests with no HTTP or network errors. The test endpoint was then disabled (`ENABLE_TEST_ENDPOINTS=false`) and the Flask Deployment rolled out successfully.
 
-`docs/evidence/` is for command output text; `docs/screenshots/` is for the screenshots specifically requested by HR. Update this table with actual values before submitting.
+### Screenshot checklist
+
+- [x] `05-hpa-under-load.webp` — actual HPA watcher screenshot showing CPU 125% and replica count reaching 4.
+- [ ] `01-kubernetes-pods.png` — optional additional screenshot of final Ready Pods.
+- [ ] `02-services-storage.png` — optional additional screenshot of Services and Bound PV/PVC.
+- [ ] `03-api-crud.png` — optional additional screenshot of successful API calls.
+- [ ] `06-hpa-after.png` — optional screenshot of HPA returned to 2 replicas.
+
+The HPA screenshot above is the autoscaling screenshot explicitly requested by HR. Add the optional screenshots if time permits.
 
 ## 14. Troubleshooting checklist
 

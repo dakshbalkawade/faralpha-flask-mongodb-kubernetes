@@ -1,0 +1,6 @@
+Observed Deployment controller events from kubectl describe deployment flask-app -n flask-mongodb:
+
+Scaled up replica set flask-app-5f76fc846c from 2 to 4.
+Scaled down replica set flask-app-5f76fc846c from 4 to 2.
+
+The final HPA sample after the load test was CPU 1% / 70%, minimum replicas 2, maximum replicas 5, current replicas 2.

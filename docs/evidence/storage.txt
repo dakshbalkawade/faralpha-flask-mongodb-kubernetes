@@ -1,0 +1,3 @@
+Observed storage status:
+PV mongodb-pv: 2Gi, RWO, Retain, Bound to flask-mongodb/mongodb-pvc
+PVC mongodb-pvc: Bound to mongodb-pv, 2Gi, RWO

@@ -1,0 +1,5 @@
+Command: kubectl run dns-check --namespace flask-mongodb --rm -i --restart=Never --image=busybox:1.36 -- nslookup mongodb.flask-mongodb.svc.cluster.local
+Observed DNS server: 10.96.0.10
+Resolved service: mongodb.flask-mongodb.svc.cluster.local
+Resolved ClusterIP: 10.101.158.251
+Note: kubectl printed an attach warning and fell back to streaming logs; the nslookup output was returned successfully and the temporary Pod was deleted.

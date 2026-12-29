@@ -1,0 +1,4 @@
+Observed after load ended and scale-down completed:
+NAME        REFERENCE              TARGETS   MINPODS   MAXPODS   REPLICAS
+flask-hpa   Deployment/flask-app   cpu: 1%/70%   2         5         2
+Deployment events recorded scale down from 4 to 2.

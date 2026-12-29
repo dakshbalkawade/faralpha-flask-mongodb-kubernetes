@@ -1,0 +1,7 @@
+Observed kubectl get hpa --watch during load (also shown in docs/screenshots/05-hpa-under-load.webp):
+CPU 1%/70%, replicas 2
+CPU 1%/70%, replicas 2
+CPU 125%/70%, replicas 2 (controller sample before scale completed)
+CPU 125%/70%, replicas 4
+CPU 13%/70%, replicas 4
+Deployment events subsequently recorded scale up from 2 to 4.

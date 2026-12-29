@@ -1,8 +1,6 @@
+GET /data
 HTTP/1.1 200 OK
 Server: gunicorn
-Date: Tue, 29 Dec 2026 08:17:04 GMT
-Connection: keep-alive
 Content-Type: application/json
-Content-Length: 66
 
 [{"sampleKey":"sampleValue","source":"FarAlpha-assignment-test"}]

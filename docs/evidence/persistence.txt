@@ -1,0 +1,10 @@
+MongoDB persistence check (2026-12-29):
+Before deleting mongodb-0:
+[{"sampleKey":"sampleValue","source":"FarAlpha-assignment-test"}]
+
+Command: kubectl delete pod mongodb-0 -n flask-mongodb
+Wait result: pod/mongodb-0 condition met
+After MongoDB StatefulSet recreated mongodb-0:
+[{"sampleKey":"sampleValue","source":"FarAlpha-assignment-test"}]
+
+The same document was returned after the MongoDB Pod restart. The PVC remained bound to mongodb-pv.

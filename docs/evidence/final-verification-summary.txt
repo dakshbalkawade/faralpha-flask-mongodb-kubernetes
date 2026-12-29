@@ -1,0 +1,15 @@
+Observed final verification on 2026-12-29:
+Node: minikube Ready, Kubernetes v1.37.4
+Flask Deployment: 2 desired / 2 updated / 2 available / 0 unavailable
+Flask Pods: 2/2 Running and Ready, 0 restarts
+MongoDB StatefulSet Pod: mongodb-0 1/1 Running and Ready, 0 restarts
+Flask Service: NodePort 5000:30080
+MongoDB Service: ClusterIP 27017 (internal)
+MongoDB headless Service: present
+HPA: CPU 1%/70%, min 2, max 5, replicas 2
+PV: mongodb-pv 2Gi Bound, Retain
+PVC: mongodb-pvc 2Gi Bound
+Pod metrics at capture: Flask 3m CPU / 69Mi and 3m CPU / 68Mi; MongoDB 98m CPU / 203Mi
+Flask container request/limit: CPU 200m/500m, memory 250M/500M
+MongoDB main container request/limit: CPU 200m/500m, memory 250M/500M
+ENABLE_TEST_ENDPOINTS: false

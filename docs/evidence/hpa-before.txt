@@ -1,0 +1,3 @@
+Observed HPA before CPU load:
+NAME        REFERENCE              TARGETS   MINPODS   MAXPODS   REPLICAS
+flask-hpa   Deployment/flask-app   cpu: 1%/70%   2         5         2

@@ -1,0 +1,9 @@
+Command: py -3.13 scripts\load_test.py --url http://127.0.0.1:5000 --duration 180 --workers 12 --request-seconds 2
+Observed output:
+{
+  "elapsed_seconds": 183.68,
+  "workers": 12,
+  "success_requests": 619,
+  "http_errors": 0,
+  "network_errors": 0
+}
